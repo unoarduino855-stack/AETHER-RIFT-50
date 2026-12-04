@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" <meta name="google-site-verification" content="q5zzGroQtCtavji5p8dwavAsgcXQoOSYubv3dt_wv3o" />" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="q5zzGroQtCtavji5p8dwavAsgcXQoOSYubv3dt_wv3o" />
   <title>AETHER RIFT 50 — Unified 3D Portal & Boomerang Shooter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -786,7 +787,6 @@
     function updateSimulation(dt) {
       if (!state.playing) return;
 
-      // Movement & Jetpack
       const moveSpeed = 12;
       const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
       const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
@@ -826,7 +826,6 @@
       camera.rotation.y = player.yaw;
       camera.rotation.x = player.pitch;
 
-      // Portal Teleportation
       if (state.portalCooldown > 0) {
         state.portalCooldown = Math.max(0, state.portalCooldown - dt);
       } else if (state.bluePortal && state.orangePortal) {
@@ -841,22 +840,20 @@
         }
       }
 
-      // Vault Door Interaction
       if (state.vaultDoor && player.pos.distanceTo(state.vaultDoor.position) < 5.5) {
-        if (state.hasOmegaGun) {
-          // Already unlocked
-        } else if (state.hasKey && state.hasCode) {
-          state.playing = false;
-          document.exitPointerLock?.();
-          document.getElementById('keypadHint').textContent = `Datapad Code Found: ${state.vaultCode} — Enter it below:`;
-          document.getElementById('vaultCodeInput').value = '';
-          document.getElementById('keypadOverlay').style.display = 'flex';
-        } else {
-          showToast('🔐 Vault Locked! Collect the Golden Key 🔑 and Code Datapad 📜 first.');
+        if (!state.hasOmegaGun) {
+          if (state.hasKey && state.hasCode) {
+            state.playing = false;
+            document.exitPointerLock?.();
+            document.getElementById('keypadHint').textContent = `Datapad Code Found: ${state.vaultCode} — Enter it below:`;
+            document.getElementById('vaultCodeInput').value = '';
+            document.getElementById('keypadOverlay').style.display = 'flex';
+          } else {
+            showToast('🔐 Vault Locked! Collect the Golden Key 🔑 and Code Datapad 📜 first.');
+          }
         }
       }
 
-      // Collectibles
       state.collectibles.forEach(item => {
         if (item.collected) return;
         item.mesh.rotation.y += 2.2 * dt;
@@ -882,13 +879,11 @@
         }
       });
 
-      // Exit Gate Progression
       if (state.exitGate && player.pos.distanceTo(state.exitGate.position) < 4.5 && state.sector < 50) {
         buildSector(state.sector + 1);
         showToast(`🚀 Advancing to Sector ${String(state.sector).padStart(2, '0')}!`);
       }
 
-      // Projectiles
       for (let i = state.projectiles.length - 1; i >= 0; i--) {
         const p = state.projectiles[i];
         p.life -= dt;
@@ -913,7 +908,6 @@
         }
       }
 
-      // Boomerang Spinner
       if (state.boomerang) {
         const b = state.boomerang;
         b.timer += dt;
@@ -941,7 +935,6 @@
         }
       }
 
-      // Mini-Bots & Sector 50 Boss
       state.miniBots.forEach(bot => {
         if (bot.hp <= 0) return;
         const dir = player.pos.clone().sub(bot.mesh.position);
